@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞簡報製作提示詞產生器</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: #f7f5f0;
+      color: #1f2421;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e3dfd7;
+      border-radius: 14px;
+      padding: 1.75rem;
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    label { display: block; font-weight: 600; margin: 1rem 0 0.35rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #cfc8bc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    textarea { min-height: 90px; }
+    button {
+      margin-top: 1.1rem;
+      background: #9e2a2b;
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #2d4739;
+      margin-left: 0.5rem;
+    }
+    pre {
+      background: #f4f2ec;
+      border: 1px solid #e3dfd7;
+      padding: 1rem;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>生詞簡報製作提示詞產生器</h1>
+    <p style="color:#5c6660;margin-top:0;">輸入目標生詞、學習者程度與課堂需求，一鍵產生適合 AI 簡報工具或備課使用的提示詞。</p>
+
+    <label for="level">學習者程度</label>
+    <select id="level">
+      <option value="華語初級（A1-A2）">華語初級（A1-A2）</option>
+      <option value="華語中級（B1）" selected>華語中級（B1）</option>
+      <option value="華語中高階（B2以上）">華語中高階（B2以上）</option>
+    </select>
+
+    <label for="words">目標生詞（可用逗號或換行分隔）</label>
+    <textarea id="words" placeholder="例如：安排、順便、反而、提醒">安排、順便、反而、提醒</textarea>
+
+    <label for="context">課堂情境／補充需求（選填）</label>
+    <input id="context" type="text" placeholder="例如：旅遊規劃主題，希望加入易混淆詞比較與雙人問答" value="旅遊規劃主題，希望加入語用提醒與課堂口說練習" />
+
+    <button type="button" onclick="generatePrompt()">產生提示詞</button>
+    <button type="button" class="secondary" onclick="copyPrompt()">複製提示詞</button>
+
+    <pre id="output">按下「產生提示詞」後，這裡會出現完整提示詞。</pre>
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const level = document.getElementById("level").value;
+      const rawWords = document.getElementById("words").value.trim();
+      const context = document.getElementById("context").value.trim();
+      const wordList = rawWords
+        .split(/[,，、\n]+/)
+        .map(w => w.trim())
+        .filter(Boolean);
+
+      const prompt = `你是一位資深的第二語言（L2）華語教師。請為「${level}」的學習者設計一份「生詞教學簡報」的投影片大綱與逐頁內容提示詞。
+
+【教學目標生詞】
+${wordList.length ? wordList.map((w, i) => `${i + 1}. ${w}`).join("\n") : "（未輸入生詞）"}
+
+【課堂情境與補充需求】
+${context || "一般生活情境，強調自然語境與互動操練"}
+
+【簡報結構要求】
+1. 每一頁投影片請標明：投影片編號、標題、視覺畫面建議、重點文字內容。
+2. 每個生詞至少包含：詞性、符合該程度的簡明解釋、1～2 個貼近生活的自然例句。
+3. 加入「易混淆詞彙或語用提醒」與「課堂互動操練活動（如填空、造句或問答）」。
+4. 語言使用繁體中文，語氣清楚、可直接用於製作教學簡報。`;
+
+      document.getElementById("output").textContent = prompt;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById("output").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已複製提示詞！");
+      });
+    }
+
+    generatePrompt();
+  </script>
+</body>
+</html>
